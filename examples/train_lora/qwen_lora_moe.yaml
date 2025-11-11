@@ -1,0 +1,54 @@
+### model
+model_name_or_path: /root/project/test/models/QWen/Qwen1.5-MoE-A2.7B
+trust_remote_code: true  # Qwen MoE 模型需要加载自定义代码
+moe_aux_loss_coef: 0.01  # 启用 MoE 路由辅助损失，典型值为 0.01~0.1
+
+### method
+stage: sft  # 监督微调阶段
+do_train: true
+finetuning_type: lora  # 使用 LoRA 微调
+lora_rank: 8  # LoRA 秩，可根据需求调整
+lora_target: all  # 对所有可训练层应用 LoRA
+deepspeed: examples/deepspeed/ds_z3_config.json 
+use_dp: true
+# dynamic_clipping: true 
+clipping_coefficient: 1.0
+noise_scale: 0.001
+# loraplus_lr_ratio: 16
+moe_dp_training: true
+moe_top_k: 2
+
+### dataset
+dataset: identity  # 示例数据集，可替换为实际数据集
+template: qwen  # 使用 Qwen 模型对应的模板
+cutoff_len: 218  # 文本截断长度
+max_samples: 1000  # 最大样本数，用于调试，实际训练可删除
+overwrite_cache: true
+preprocessing_num_workers: 16
+dataloader_num_workers: 4
+
+### output
+output_dir: saves/qwen1.5-moe-a2.7b/lora/sft  # 模型保存路径
+logging_steps: 1  # 日志打印间隔
+save_steps: 5  # 模型保存间隔
+plot_loss: true  # 绘制损失曲线
+overwrite_output_dir: true
+save_only_model: false
+report_to: none  # 可选 wandb/tensorboard 等日志工具
+
+### train
+per_device_train_batch_size: 6  # 单设备批次大小，根据 GPU 显存调整
+gradient_accumulation_steps: 8  # 梯度累积步数
+learning_rate: 1.0e-4  # 学习率，MoE 模型可适当调整
+num_train_epochs: 5  # 训练轮数
+lr_scheduler_type: cosine  # 学习率调度器
+warmup_ratio: 0.1  # 预热比例
+bf16: true  # 启用 BF16 混合精度训练（需 GPU 支持）
+ddp_timeout: 180000000  # DDP 超时时间
+
+### eval
+# 如需验证，可取消以下注释并调整
+# val_size: 0.1
+# per_device_eval_batch_size: 1
+# eval_strategy: steps
+# eval_steps: 500

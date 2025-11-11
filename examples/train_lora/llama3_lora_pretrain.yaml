@@ -1,0 +1,53 @@
+### model
+model_name_or_path: /root/project/test/models/QWen/Qwen1.5-MoE-A2.7B
+trust_remote_code: true
+moe_aux_loss_coef: 0.01 
+### method
+stage: pt
+do_train: true
+finetuning_type: lora
+lora_rank: 8
+lora_target: all
+deepspeed: examples/deepspeed/ds_z3_config.json 
+use_dp: true
+# dynamic_clipping: true 
+clipping_coefficient: 1.0
+noise_scale: 0.001
+moe_dp_training: true
+moe_top_k: 2
+
+### dataset
+dataset: c4_demo
+template: qwen
+cutoff_len: 218
+max_samples: 1000
+overwrite_cache: true
+preprocessing_num_workers: 16
+dataloader_num_workers: 4
+
+### output
+output_dir: saves/Qwen1.5-MoE-A2.7B/lora/pretrain
+logging_steps: 1
+save_steps: 5
+plot_loss: true
+overwrite_output_dir: true
+save_only_model: false
+report_to: none  # choices: [none, wandb, tensorboard, swanlab, mlflow]
+
+### train
+per_device_train_batch_size: 6
+gradient_accumulation_steps: 8
+learning_rate: 1.0e-4
+num_train_epochs: 5
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+ddp_timeout: 180000000
+resume_from_checkpoint: null
+
+### eval
+# eval_dataset: c4_demo
+# val_size: 0.1
+# per_device_eval_batch_size: 1
+# eval_strategy: steps
+# eval_steps: 500
